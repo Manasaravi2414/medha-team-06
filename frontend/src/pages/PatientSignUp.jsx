@@ -7,15 +7,26 @@ function Signup() {
   const navigate = useNavigate();
   const activeRole = role || "patient";
   const isPatientRole = activeRole === "patient";
+  const isSupportedSignup = isPatientRole;
 
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    email: "",
     address: "",
-    age: ""
+    age: "",
+    workingAt: "",
+    specialistIn: "",
+    workingLocation: "",
+    password: ""
   });
-  const [error, setError] = useState("");
+  const [toast, setToast] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const showToast = (message, type = "error") => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 2000);
+  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -23,10 +34,9 @@ function Signup() {
 
   const submitHandler = async (event) => {
     event.preventDefault();
-    setError("");
 
-    if (!isPatientRole) {
-      setError("Only patient signup is available right now.");
+    if (!isSupportedSignup) {
+      showToast("Only patient signup is available on this page.");
       return;
     }
 
@@ -34,64 +44,69 @@ function Signup() {
       setIsSubmitting(true);
 
       await API.postWithFallback([`/auth/signup/${activeRole}`, "/auth/signup"], {
-        ...form,
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
         age: Number(form.age)
       });
 
-      alert(`${activeRole} signup successful`);
-
-      navigate(`/login/${activeRole}`);
+      showToast(`${activeRole.toUpperCase()} signup successful`, "success");
+      setTimeout(() => {
+        navigate(`/login/${activeRole}`);
+      }, 2000);
     } catch (err) {
-      setError(err.response?.data?.message || err.message || "Error");
+      showToast(err.response?.data?.message || err.message || "Error");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="app-shell">
-      <main className="auth-card">
-        <p className="auth-kicker">{activeRole.toUpperCase()}</p>
-        <h1>Signup</h1>
-        <p className="auth-copy">Create your patient account to get started.</p>
+    <div className="grid min-h-screen place-items-center bg-[radial-gradient(circle_at_top_left,rgba(31,111,235,0.16),transparent_28%),radial-gradient(circle_at_top_right,rgba(20,184,166,0.12),transparent_24%),linear-gradient(180deg,#f8fbff,#edf5ff)] px-5 py-8 text-slate-900">
+      {toast ? (
+        <div className={`fixed right-5 top-5 z-50 rounded-lg px-4 py-3 text-sm font-semibold text-white shadow-lg ${toast.type === "success" ? "bg-emerald-600" : "bg-rose-600"}`}>
+          {toast.message}
+        </div>
+      ) : null}
 
-        {!isPatientRole ? (
-          <div className="notice-box">
-            Only patient signup is available right now. Return to the landing page to continue.
-          </div>
-        ) : null}
+      <main className="grid w-full max-w-xl gap-4 rounded-[28px] border border-slate-200 bg-white/85 p-8 shadow-[0_24px_60px_rgba(19,34,56,0.14)] backdrop-blur-xl">
+        <p className="inline-flex w-fit rounded-full bg-blue-100 px-3 py-1 text-xs font-bold uppercase tracking-[0.06em] text-blue-700">{activeRole.toUpperCase()}</p>
+        <h1 className="m-0 text-5xl font-bold tracking-tight">Signup</h1>
+        <p className="m-0 text-slate-600">Create your patient account to get started.</p>
 
-        <form className="auth-form" onSubmit={submitHandler}>
-          <label>
+        <form className="grid gap-3" onSubmit={submitHandler}>
+          <label className="grid gap-2 font-semibold">
             Name
-            <input name="name" placeholder="Enter full name" value={form.name} onChange={handleChange} required disabled={!isPatientRole} />
+            <input name="name" placeholder="Enter full name" value={form.name} onChange={handleChange} required disabled={!isSupportedSignup} className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60" />
           </label>
 
-          <label>
+          <label className="grid gap-2 font-semibold">
             Phone
-            <input name="phone" type="tel" placeholder="Enter phone number" value={form.phone} onChange={handleChange} autoComplete="tel" required disabled={!isPatientRole} />
+            <input name="phone" type="tel" placeholder="Enter phone number" value={form.phone} onChange={handleChange} autoComplete="tel" required disabled={!isSupportedSignup} className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60" />
           </label>
 
-          <label>
+          <label className="grid gap-2 font-semibold">
             Address
-            <input name="address" placeholder="Enter address" value={form.address} onChange={handleChange} required disabled={!isPatientRole} />
+            <input name="address" placeholder="Enter address" value={form.address} onChange={handleChange} required disabled={!isSupportedSignup} className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60" />
           </label>
 
-          <label>
+          <label className="grid gap-2 font-semibold">
             Age
-            <input name="age" type="number" min="0" placeholder="Enter age" value={form.age} onChange={handleChange} required disabled={!isPatientRole} />
+            <input name="age" type="number" min="0" placeholder="Enter age" value={form.age} onChange={handleChange} required disabled={!isSupportedSignup} className="w-full rounded-xl border border-slate-200 bg-white/90 px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60" />
           </label>
 
-          {error ? <div className="error-box">{error}</div> : null}
-
-          <button className="action-button primary" type="submit" disabled={!isPatientRole || isSubmitting}>
+          <button
+            className="rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 px-5 py-3 font-bold text-white shadow-[0_16px_32px_rgba(31,111,235,0.24)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+            type="submit"
+            disabled={!isSupportedSignup || isSubmitting}
+          >
             {isSubmitting ? "Creating account..." : "Signup"}
           </button>
         </form>
 
-        <p className="auth-link-row">
+        <p className="m-0 text-slate-600">
           Already have an account?{" "}
-          <button type="button" className="text-button" onClick={() => navigate(`/login/${activeRole}`)}>
+          <button type="button" className="bg-transparent p-0 font-bold text-blue-700" onClick={() => navigate(`/login/${activeRole}`)}>
             Login
           </button>
         </p>

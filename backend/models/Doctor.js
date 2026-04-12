@@ -12,6 +12,32 @@ const doctorSchema = new mongoose.Schema({
     required: true
   },
 
+  email: {
+    type: String,
+    unique: true,
+    required: true
+  },
+
+  password: {
+    type: String,
+    required: true
+  },
+
+  workingAt: {
+    type: String,
+    required: true
+  },
+
+  specialistIn: {
+    type: String,
+    required: true
+  },
+
+  workingLocation: {
+    type: String,
+    required: true
+  },
+
   specialization: {
     type: String,
     default: "General"
